@@ -172,6 +172,7 @@ details summary{cursor:pointer;font:600 14px var(--f-ui);color:var(--muted)}
 
   <div class="card" id="board"><div class="empty">Your puzzle will appear here.</div></div>
   <div id="win" class="win hidden"></div>
+  <div class="row top hidden" id="anotherRow"><button id="btnAnother">Try another puzzle</button></div>
 
   <div class="bar hidden" id="bar">
     <div class="sel-line hidden" id="selExpand"></div>
@@ -399,6 +400,8 @@ function render(){
   const started = state.root && slots(state.root).some(e=>!isOpen(e));
   $('examples').classList.toggle('hidden', !play || (started && !state.finished));
   $('corpusCard').classList.toggle('hidden', play);
+  // Try another: only while playing one of the daily puzzles
+  $('anotherRow').classList.toggle('hidden', !(play && state.pool && state.pool.root===state.root));
   $('tabBuild').classList.toggle('on', !play);
   $('tabPlay').classList.toggle('on', play);
   if (!state.root){ board.append(el('div','empty','Your puzzle will appear here. Type a sentence above, or try an example.')); $('bar').classList.add('hidden'); updateStatus(); return; }
@@ -913,7 +916,7 @@ function loadDaily(){
   const info=dailyInfo(), [text,hidden]=DAILY[info.idx];
   const root=unpackDaily(text, hidden);
   if (!slots(root).length) return false;
-  state.root=root; state.daily={...info, root}; state.fromShare=true; state.example=null; state.step=false; state.pick=null; undoStack=[];
+  state.root=root; state.daily={...info, root}; state.pool={idx:info.idx, root}; state.fromShare=true; state.example=null; state.step=false; state.pick=null; undoStack=[];
   state.mode='play'; resetPlay();
   const saved=readDaily();
   if (saved && saved.day===info.day && saved.s===text){
@@ -928,6 +931,28 @@ function loadDaily(){
   render();
   return true;
 }
+
+// Try another: a random puzzle from the same pool, not today's and not the one on screen.
+// Its progress isn't saved, so today's puzzle keeps its own.
+function tryAnother(){
+  if (DAILY.length<3) return;
+  const today=dailyInfo().idx, cur=state.pool ? state.pool.idx : -1;
+  let idx, root;
+  for (let k=0; k<20; k++){
+    idx=Math.floor(Math.random()*DAILY.length);
+    if (idx===today || idx===cur) continue;
+    root=unpackDaily(DAILY[idx][0], DAILY[idx][1]);
+    if (slots(root).length) break;
+    root=null;
+  }
+  if (!root) return;
+  state.root=root; state.daily=null; state.pool={idx, root}; state.fromShare=true; state.example=null; state.step=false; state.pick=null; undoStack=[];
+  state.mode='play'; resetPlay();
+  history.replaceState(null,'',location.pathname+location.search);
+  render();
+  $('board').scrollIntoView({behavior:'smooth',block:'start'}); $('answer').focus({preventScroll:true});
+}
+$('btnAnother').onclick=tryAnother;
 
 renderExamples();
 function loadHash(){
