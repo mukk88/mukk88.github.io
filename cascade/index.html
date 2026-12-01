@@ -671,11 +671,12 @@ function submitAnswer(ev){
   } else if (state.tried.has(g)){
     // a repeat of an earlier wrong guess costs nothing (a guess that has since become right was handled above)
     fb.className=''; fb.textContent=`You already guessed “${state.tried.get(g)}”. No points taken.`;
-    inp.select();
+    inp.value='';
   } else {
     state.penalty+=2; state.tried.set(g, raw);
     fb.className=''; fb.textContent=`“${raw}” doesn't answer any highlighted clue. −2 points.`;
-    renderTried(); updateStatus();
+    renderTried(); updateStatus(); saveDaily();
+    inp.value='';
     inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad');
   }
   inp.focus();
