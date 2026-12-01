@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dice</title>
+  <link rel="icon" href="../favicon.ico">
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fff;
+    }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      background: #f5f5f5;
+      color: #222;
+      box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+    button:active { background: #e0e0e0; }
+    .table { position: relative; }
+    .area {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      perspective: 1000px;
+      perspective-origin: 50% 50%;
+    }
+    .area[hidden] { display: none; }
+    #area0 { top: 100px; left: 0; }
+    #area1 { top: 100px; left: 300px; }
+    #area2 { top: 400px; left: 0; }
+    #area3 { top: 400px; left: 300px; }
+    #area4 { top: 700px; left: 0; }
+    #area5 { top: 700px; left: 300px; }
+    .cube {
+      position: absolute;
+      top: 100px;
+      left: 100px;
+      width: 100px;
+      height: 100px;
+      transform-style: preserve-3d;
+      transform-origin: 50% 50%;
+    }
+    .side {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border: 5px solid #fff;
+      border-radius: 10px;
+      background-color: rgb(215, 215, 215);
+      background-size: 100%;
+      transform-origin: 50% 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .front  { transform: rotateY(0deg) translateZ(50px); background-image: url("dice-1-md.png"); }
+    .back   { transform: rotateY(180deg) rotateZ(-90deg) translateZ(50px); background-image: url("dice-6-md.png"); }
+    .bottom { transform: rotateX(-90deg) translateZ(50px); background-image: url("dice-2-md.png"); }
+    .top    { transform: rotateX(90deg) rotateZ(90deg) translateZ(50px); background-image: url("dice-5-md.png"); }
+    .right  { transform: rotateY(90deg) rotateZ(-90deg) translateZ(50px); background-image: url("dice-3-md.png"); }
+    .left   { transform: rotateY(-90deg) translateZ(50px); background-image: url("dice-4-md.png"); }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <button id="roll">Roll</button>
+    <button id="add">Add Die</button>
+    <button id="lose">Lose Die</button>
+  </div>
+  <div class="table" id="table"></div>
+
+  <script>
+    const MAX_DICE = 6;
+    const SPEED = 10;
+    const HEIGHT = 200;
+    const table = document.getElementById('table');
+
+    let diceTotal = 2;
+    let shaking = false;
+
+    const dice = [];
+    for (let i = 0; i < MAX_DICE; i++) {
+      const area = document.createElement('div');
+      area.className = 'area';
+      area.id = 'area' + i;
+      area.hidden = i >= diceTotal;
+      const cube = document.createElement('div');
+      cube.className = 'cube';
+      for (const side of ['front', 'back', 'bottom', 'top', 'right', 'left']) {
+        const el = document.createElement('div');
+        el.className = 'side ' + side;
+        cube.appendChild(el);
+      }
+      area.appendChild(cube);
+      table.appendChild(area);
+      dice.push({ area, cube, top: 0, left: 0 });
+    }
+
+    function setTransform(die, x, y, z) {
+      die.cube.style.transform = `rotateX(${x}deg) rotateY(${y}deg) rotateZ(${z}deg)`;
+    }
+
+    function randomRotateCube(index) {
+      rotateCube({
+        die: dice[index],
+        X: 0, Y: 0, Z: 0,
+        rotation: 6,
+        topChange: 1.2 * Math.random(),
+        leftChange: 1.8 * Math.random(),
+        xm: 1 + Math.random(),
+        ym: 1 + Math.random(),
+        zm: 1 + Math.random(),
+      });
+    }
+
+    function rotateCube(d) {
+      d.X = (d.X + d.rotation * d.xm) % 360;
+      d.Y = (d.Y + d.rotation * d.ym) % 360;
+      d.Z = (d.Z + d.rotation * d.zm) % 360;
+      d.rotation = d.rotation > 0 ? d.rotation - 0.05 : 0;
+      setTransform(d.die, d.X, d.Y, d.Z);
+
+      const die = d.die;
+      if (die.top >= HEIGHT || die.top <= -1) d.topChange *= -1;
+      if (die.left >= HEIGHT || die.left <= -1) d.leftChange *= -1;
+      die.top += d.topChange;
+      die.left += d.leftChange;
+      die.cube.style.top = die.top + 'px';
+      die.cube.style.left = die.left + 'px';
+
+      if (d.rotation > 1.2) {
+        setTimeout(() => rotateCube(d), SPEED);
+      } else {
+        setTimeout(() => stopCube({
+          die: d.die, X: d.X, Y: d.Y, Z: d.Z,
+          rX: d.rotation, rY: d.rotation, rZ: d.rotation,
+        }), SPEED);
+      }
+    }
+
+    function stopCube(d) {
+      d.X += d.rX;
+      d.Y += d.rY;
+      d.Z += d.rZ;
+      const curX = d.X % 90, curY = d.Y % 90, curZ = d.Z % 90;
+      setTransform(d.die, d.X, d.Y, d.Z);
+      if (curX < 1) d.rX = 0;
+      if (curY < 1) d.rY = 0;
+      if (curZ < 1) d.rZ = 0;
+      if (curX > 1 || curY > 1 || curZ > 1) {
+        setTimeout(() => stopCube(d), SPEED);
+      } else {
+        shaking = false;
+      }
+    }
+
+    function startShake() {
+      if (shaking) return;
+      shaking = true;
+      dice.forEach((die, i) => { if (!die.area.hidden) randomRotateCube(i); });
+    }
+
+    function addDie() {
+      if (diceTotal >= MAX_DICE) return;
+      dice[diceTotal].area.hidden = false;
+      diceTotal++;
+    }
+
+    function loseDie() {
+      if (diceTotal <= 0) return;
+      diceTotal--;
+      dice[diceTotal].area.hidden = true;
+    }
+
+    document.getElementById('roll').addEventListener('click', startShake);
+    document.getElementById('add').addEventListener('click', addDie);
+    document.getElementById('lose').addEventListener('click', loseDie);
+
+    window.addEventListener('devicemotion', (event) => {
+      const a = event.accelerationIncludingGravity;
+      if (!a) return;
+      const threshold = 20;
+      if ((a.x > threshold || a.y > threshold || a.z > threshold) && !shaking) startShake();
+    }, true);
+  </script>
+</body>
+</html>

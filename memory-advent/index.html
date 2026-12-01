@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Tree Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tree-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tree-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .box {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #c41e3a 0%, #165b33 100%);
+            border: 3px solid #ffd700;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .box:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 12px rgba(255, 215, 0, 0.5);
+            z-index: 10;
+        }
+
+        .box.opened {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #165b33;
+        }
+
+        .box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0%, 100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .trunk {
+            width: 40px;
+            height: 50px;
+            background: #8b4513;
+            border: 3px solid #654321;
+            border-radius: 5px;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content img,
+        .modal-content video {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #165b33;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 30px;
+            color: #666;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+            color: #000;
+            transform: rotate(90deg);
+        }
+
+        .star {
+            position: absolute;
+            top: -40px;
+            font-size: 40px;
+            animation: twinkle 1.5s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        @media (max-width: 600px) {
+            .box {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎄 Memory Advent Calendar 🎄</h1>
+    
+    <div class="tree-container">
+        <div class="star">⭐</div>
+        
+        <!-- Row 1: 1 box -->
+        <div class="tree-row">
+            <div class="box" data-day="25">25</div>
+        </div>
+        
+        <!-- Row 2: 2 boxes -->
+        <div class="tree-row">
+            <div class="box" data-day="24">24</div>
+            <div class="box" data-day="23">23</div>
+        </div>
+        
+        <!-- Row 3: 3 boxes -->
+        <div class="tree-row">
+            <div class="box" data-day="22">22</div>
+            <div class="box" data-day="21">21</div>
+            <div class="box" data-day="20">20</div>
+        </div>
+        
+        <!-- Row 4: 4 boxes -->
+        <div class="tree-row">
+            <div class="box" data-day="19">19</div>
+            <div class="box" data-day="18">18</div>
+            <div class="box" data-day="17">17</div>
+            <div class="box" data-day="16">16</div>
+        </div>
+        
+        <!-- Row 5: 5 boxes -->
+        <div class="tree-row">
+            <div class="box" data-day="15">15</div>
+            <div class="box" data-day="14">14</div>
+            <div class="box" data-day="13">13</div>
+            <div class="box" data-day="12">12</div>
+            <div class="box" data-day="11">11</div>
+        </div>
+        
+        <!-- Row 6: 5 boxes -->
+        <div class="tree-row">
+            <div class="box" data-day="10">10</div>
+            <div class="box" data-day="9">9</div>
+            <div class="box" data-day="8">8</div>
+            <div class="box" data-day="7">7</div>
+            <div class="box" data-day="6">6</div>
+        </div>
+        
+        <!-- Row 7: 5 boxes -->
+        <div class="tree-row">
+            <div class="box" data-day="1">1</div>
+            <div class="box" data-day="2">2</div>
+            <div class="box" data-day="3">3</div>
+            <div class="box" data-day="4">4</div>
+            <div class="box" data-day="5">5</div>
+        </div>
+        
+        <!-- Tree trunk -->
+        <div class="trunk"></div>
+    </div>
+
+    <!-- Modal for displaying content -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header" id="modal-header">Day 1</div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // Sample content for each day (mix of images and videos)
+        let dayContent = {
+            1: { type: 'image', src: './media/alaska-jul-2015.jpg', alt: 'alaska-jul-2015' },
+            2: { type: 'image', src: './media/athens-jul-2014.jpg', alt: 'athens-jul-2014' },
+            3: { type: 'image', src: './media/banff-Jul-2022.jpg', alt: 'banff-Jul-2022' },
+            4: { type: 'image', src: './media/bangkok-nov-2023.jpg', alt: 'bangkok-nov-2023' },
+            5: { type: 'image', src: './media/bend-apr-2021.jpg', alt: 'bend-apr-2021' },
+            6: { type: 'image', src: './media/betsy.jpg', alt: 'betsy' },
+            7: { type: 'image', src: './media/boston-May-2019.jpg', alt: 'boston-May-2019' },
+            8: { type: 'image', src: './media/charcoal.jpg', alt: 'charcoal' },
+            9: { type: 'image', src: './media/disneyland-dec-2021.jpg', alt: 'disneyland-dec-2021' },
+            10: { type: 'image', src: './media/first-baptism.jpg', alt: 'first-baptism' },
+            11: { type: 'image', src: './media/kelong-dec-2023.jpg', alt: 'kelong-dec-2023' },
+            12: { type: 'image', src: './media/komodo-jun-2024.jpg', alt: 'komodo-jun-2024' },
+            13: { type: 'image', src: './media/melbourne-dec-2017.jpg', alt: 'melbourne-dec-2017' },
+            14: { type: 'image', src: './media/meteora-jul-2014.jpg', alt: 'meteora-jul-2014' },
+            15: { type: 'image', src: './media/mexico-apr-2022.jpg', alt: 'mexico-apr-2022' },
+            16: { type: 'image', src: './media/missionpresident.jpg', alt: 'missionpresident' },
+            17: { type: 'image', src: './media/monterey-aug-2020.jpg', alt: 'monterey-aug-2020' },
+            18: { type: 'image', src: './media/moores.jpg', alt: 'moores' },
+            19: { type: 'image', src: './media/osaka-sep-2025.jpg', alt: 'osaka-sep-2025' },
+            20: { type: 'image', src: './media/peru-jun-2022.jpg', alt: 'peru-jun-2022' },
+            21: { type: 'image', src: './media/santorini-jul-2014.jpg', alt: 'santorini-jul-2014' },
+            22: { type: 'image', src: './media/sawtooth-aug-2021.jpg', alt: 'sawtooth-aug-2021' },
+            23: { type: 'image', src: './media/scotland-Jun-2017.jpg', alt: 'scotland-Jun-2017' },
+            24: { type: 'image', src: './media/taiwan-dec-2016.jpg', alt: 'taiwan-dec-2016' },
+            25: { type: 'image', src: './media/taiwan-jun-2023.jpg', alt: 'taiwan-jun-2023' },
+            26: { type: 'image', src: './media/tokyo-apr-2016.jpg', alt: 'tokyo-apr-2016' },
+            27: { type: 'image', src: './media/tokyo-mar-2025.jpg', alt: 'tokyo-mar-2025' },
+            28: { type: 'image', src: './media/turkey-apr-2024.jpg', alt: 'turkey-apr-2024' },
+            29: { type: 'image', src: './media/venice-jul-2014.jpg', alt: 'venice-jul-2014' },
+            30: { type: 'image', src: './media/vietnam-nov-2024.jpg', alt: 'vietnam-nov-2024' },
+            31: { type: 'image', src: './media/whistler-Feb-2022.png', alt: 'whistler-Feb-2022' }, 
+        };
+
+        // Add click event to all boxes
+        document.querySelectorAll('.box').forEach(box => {
+            box.addEventListener('click', function() {
+                const day = parseInt(this.getAttribute('data-day'));
+                openBox(day, this);
+            });
+        });
+
+        function openBox(day, boxElement) {
+            // Mark box as opened
+            boxElement.classList.add('opened');
+            
+            // Get content for this day
+            const content = dayContent[day];
+            
+            // Update modal header
+            document.getElementById('modal-header').textContent = `Day ${day} 🎁`;
+            
+            // Update modal body
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = '';
+            
+            if (content.type === 'image') {
+                const img = document.createElement('img');
+                img.src = content.src;
+                img.alt = content.alt || `Day ${day} Image`;
+                modalBody.appendChild(img);
+            } else if (content.type === 'video') {
+                const video = document.createElement('video');
+                video.src = content.src;
+                video.controls = true;
+                video.autoplay = true;
+                modalBody.appendChild(video);
+            }
+            // add alt text centralized in div to modal body
+            const altText = document.createElement('div');
+            altText.textContent = content.alt;
+            modalBody.appendChild(altText);
+            altText.style.textAlign = 'center';
+            // Show modal
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            
+            // Stop any playing videos
+            const video = modal.querySelector('video');
+            if (video) {
+                video.pause();
+            }
+        }
+
+        // Close modal when clicking outside content
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
