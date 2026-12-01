@@ -55,6 +55,7 @@ button.ghost{background:transparent}
 .tabs button{border:0;padding:7px 14px}
 .tabs button.on{background:var(--ink);color:var(--paper)}
 .status{font:600 13px var(--f-ui);color:var(--muted)}
+.another{padding:6px 12px;font-size:13px;border-radius:999px}
 .status b{color:var(--ink)}
 .eyebrow{font:600 12px/1.2 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .ex-grid{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -142,6 +143,7 @@ details summary{cursor:pointer;font:600 14px var(--f-ui);color:var(--muted)}
   <div class="row">
     <div class="tabs"><button id="tabBuild" class="on">Build</button><button id="tabPlay">Play</button></div>
     <span class="spacer"></span>
+    <button id="btnAnother" class="another hidden">Try another</button>
     <span class="status" id="status"></span>
   </div>
 
@@ -172,7 +174,6 @@ details summary{cursor:pointer;font:600 14px var(--f-ui);color:var(--muted)}
 
   <div class="card" id="board"><div class="empty">Your puzzle will appear here.</div></div>
   <div id="win" class="win hidden"></div>
-  <div class="row top hidden" id="anotherRow"><button id="btnAnother">Try another puzzle</button></div>
 
   <div class="bar hidden" id="bar">
     <div class="sel-line hidden" id="selExpand"></div>
@@ -401,7 +402,7 @@ function render(){
   $('examples').classList.toggle('hidden', !play || (started && !state.finished));
   $('corpusCard').classList.toggle('hidden', play);
   // Try another: only while playing one of the daily puzzles
-  $('anotherRow').classList.toggle('hidden', !(play && state.pool && state.pool.root===state.root));
+  $('btnAnother').classList.toggle('hidden', !(play && state.pool && state.pool.root===state.root));
   $('tabBuild').classList.toggle('on', !play);
   $('tabPlay').classList.toggle('on', play);
   if (!state.root){ board.append(el('div','empty','Your puzzle will appear here. Type a sentence above, or try an example.')); $('bar').classList.add('hidden'); updateStatus(); return; }
