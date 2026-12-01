@@ -702,7 +702,7 @@ function finish(){
   state.finished=true; state.sel=null;
   render();
   const all=slots(state.root), given=all.filter(e=>e.status==='given').length;
-  $('win').textContent = `${given? 'Done' : 'Solved'}! ${score()} of 100 points. The sentence was: “${state.root.text}”` + (isDaily() ? ' A new daily puzzle arrives at midnight, Singapore time.' : '');
+  $('win').textContent = `${given? 'Done' : 'Solved'}! ${score()} of 100 points.`;
   $('win').classList.remove('hidden');
   if (state.example!=null && !given){ try{ const d=JSON.parse(localStorage.getItem('cc-done')||'{}'); d[state.example]=Math.max(d[state.example]||0,score()); localStorage.setItem('cc-done',JSON.stringify(d)); }catch(_){} renderExamples(); }
 }
